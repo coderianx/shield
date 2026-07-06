@@ -4,6 +4,7 @@ import (
 	"log"
 
 	"github.com/coderianx/shield"
+	"github.com/coderianx/shield/logger"
 	"github.com/coderianx/shield/waf"
 )
 
@@ -12,7 +13,12 @@ func main() {
 	s, err := shield.New(shield.Config{
 		Listen:   ":3000",
 		Upstream: "http://localhost:8080",
+
+		Logger: logger.Config{
+			Enabled: true,
+		},
 	})
+
 	if err != nil {
 		log.Fatal(err)
 	}

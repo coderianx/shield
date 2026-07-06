@@ -3,6 +3,7 @@ package shield
 import (
 	"net/http"
 
+	"github.com/coderianx/shield/logger"
 	"github.com/coderianx/shield/proxy"
 )
 
@@ -21,10 +22,16 @@ func New(cfg Config) (*Shield, error) {
 		return nil, err
 	}
 
-	return &Shield{
+	s := &Shield{
 		cfg:   cfg,
 		proxy: p,
-	}, nil
+	}
+
+	if cfg.Logger.Enabled {
+		s.Use(logger.New(cfg.Logger))
+	}
+
+	return s, nil
 }
 
 func (s *Shield) Use(m Middleware) {
