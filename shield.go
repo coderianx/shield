@@ -1,3 +1,6 @@
+// Package shield provides a lightweight reverse proxy with a
+// pluggable middleware pipeline. Useful for layering observability,
+// security checks, or request filtering in front of any HTTP upstream.
 package shield
 
 import (
@@ -7,6 +10,8 @@ import (
 	"github.com/coderianx/shield/proxy"
 )
 
+// Shield ties together the config, the reverse proxy, and the
+// registered middleware chain into a single http.Handler.
 type Shield struct {
 	cfg Config
 
@@ -15,6 +20,9 @@ type Shield struct {
 	middlewares []Middleware
 }
 
+// New builds a Shield from config. It creates the reverse proxy
+// pointed at the upstream and, when logging is enabled, registers
+// the logger middleware automatically.
 func New(cfg Config) (*Shield, error) {
 
 	p, err := proxy.New(cfg.Upstream)
@@ -34,10 +42,15 @@ func New(cfg Config) (*Shield, error) {
 	return s, nil
 }
 
+// Use appends a middleware to the pipeline. Middleware are executed
+// in registration order — the first one added wraps the outermost layer.
 func (s *Shield) Use(m Middleware) {
 	s.middlewares = append(s.middlewares, m)
 }
 
+// handler composes the middleware chain into a single http.Handler.
+// It walks the list backwards so each middleware wraps the next,
+// forming an onion-like call stack.
 func (s *Shield) handler() http.Handler {
 
 	h := s.proxy

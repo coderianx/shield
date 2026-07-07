@@ -1,3 +1,5 @@
+// Command basic is a minimal example that demonstrates how to create
+// a shield reverse proxy with logging and XSS protection.
 package main
 
 import (
@@ -23,7 +25,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// Open XSS Filter
+	// Enable the WAF with default settings (XSS detection on).
 	s.Use(waf.Default())
 
 	log.Println(" Shield running on :3000")
